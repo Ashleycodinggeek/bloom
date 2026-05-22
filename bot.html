@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BloomBot — BloomCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    body { overflow: hidden; }
+    .bot-layout {
+      display: flex; flex-direction: column; height: 100vh;
+      padding-top: 68px;
+    }
+    .bot-top-bar {
+      background: rgba(26,10,30,0.95); backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 32px; flex-shrink: 0;
+    }
+    .bot-top-left { display: flex; align-items: center; gap: 14px; }
+    .bot-top-avatar {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--blush-deep) 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; color: var(--plum-deep); flex-shrink: 0;
+    }
+    .bot-top-name { font-size: 0.95rem; font-weight: 500; }
+    .bot-top-sub  { font-size: 0.7rem; color: var(--sage); }
+    .bot-top-actions { display: flex; gap: 8px; align-items: center; }
+    .icon-btn {
+      background: var(--glass); border: 1px solid var(--border);
+      color: var(--text-muted); padding: 7px 14px; border-radius: var(--radius-full);
+      cursor: pointer; font-size: 0.75rem; font-family: var(--font-body);
+      display: flex; align-items: center; gap: 6px;
+      transition: var(--transition);
+    }
+    .icon-btn:hover { border-color: var(--gold); color: var(--gold-light); }
+    .icon-btn.active { border-color: var(--blush-deep); color: var(--blush); }
+
+    .bot-main {
+      display: flex; flex: 1; overflow: hidden;
+    }
+    /* Side panel */
+    .side-panel {
+      width: 260px; flex-shrink: 0;
+      background: rgba(26,10,30,0.5);
+      border-right: 1px solid var(--border);
+      padding: 24px 16px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 24px;
+    }
+    .side-section-title {
+      font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--plum-light); font-weight: 600; padding: 0 8px; margin-bottom: 8px;
+    }
+    .side-topic {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: var(--radius-md); cursor: pointer;
+      color: var(--text-muted); font-size: 0.84rem;
+      transition: var(--transition); border: 1px solid transparent;
+    }
+    .side-topic:hover { background: var(--glass); border-color: var(--border); color: var(--text-on-dark); }
+    .side-topic-icon { font-size: 1rem; flex-shrink: 0; }
+
+    .side-panel .disclaimer-note {
+      font-size: 0.7rem; color: var(--plum-light); line-height: 1.55;
+      padding: 12px; background: rgba(201,168,76,0.04); border: 1px solid rgba(201,168,76,0.1);
+      border-radius: var(--radius-md);
+    }
+    .side-panel .disclaimer-note strong { color: var(--gold-pale); }
+
+    /* Chat area */
+    .chat-area {
+      flex: 1; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .chat-messages-area {
+      flex: 1; overflow-y: auto; padding: 28px 32px;
+      display: flex; flex-direction: column; gap: 20px;
+    }
+    .chat-input-area {
+      flex-shrink: 0; padding: 16px 32px 20px;
+      border-top: 1px solid var(--border);
+      background: rgba(10,2,14,0.3);
+    }
+    .chat-input-row {
+      display: flex; gap: 10px; align-items: flex-end;
+    }
+    .chat-input-disclaimer {
+      margin-top: 8px; font-size: 0.68rem; color: var(--plum-light); text-align: center;
+    }
+    
+    /* Disclaimer banner */
+    .disc-banner {
+      background: linear-gradient(135deg, rgba(74,34,98,0.5) 0%, rgba(45,21,53,0.8) 100%);
+      border: 1px solid rgba(201,168,76,0.2);
+      border-radius: var(--radius-lg); padding: 24px 28px;
+      margin-bottom: 24px;
+      animation: fadeUp 0.4s ease;
+    }
+    .disc-banner-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .disc-banner-icon { font-size: 1.4rem; }
+    .disc-banner h3 { font-size: 1.1rem; }
+    .disc-banner p { font-size: 0.84rem; color: var(--text-muted); line-height: 1.65; margin-bottom: 16px; }
+    .disc-banner-footer {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    .disc-check-wrap { display: flex; align-items: center; gap: 8px; }
+    .disc-check-wrap input { accent-color: var(--gold); cursor: pointer; }
+    .disc-check-wrap label { font-size: 0.8rem; color: var(--text-on-dark); cursor: pointer; }
+    
+    @media (max-width: 768px) {
+      .side-panel { display: none; }
+      .chat-messages-area { padding: 20px; }
+      .chat-input-area { padding: 12px 16px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav scrolled" id="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+      <span class="logo-bloom">bloom</span><span class="logo-care">care</span>
+      <span class="logo-mark">✦</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="education.html">Learn</a></li>
+      <li><a href="bot.html" style="color:var(--gold-light)">BloomBot</a></li>
+      <li><a href="index.html#about">About</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="index.html#signin" class="btn-pill" id="signInBtn">Sign in</a>
+    </div>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div class="bot-layout">
+
+  <!-- TOP BAR -->
+  <div class="bot-top-bar">
+    <div class="bot-top-left">
+      <div class="bot-top-avatar">✦</div>
+      <div>
+        <div class="bot-top-name">BloomBot</div>
+        <div class="bot-top-sub" id="statusLabel">Ready · Education only · Guest session</div>
+      </div>
+    </div>
+    <div class="bot-top-actions">
+      <button class="icon-btn" id="clearBtn">🗑 Clear chat</button>
+      <a href="index.html#signin" class="icon-btn">✨ Sign in to save</a>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="bot-main">
+
+    <!-- SIDE PANEL -->
+    <div class="side-panel">
+      <div>
+        <div class="side-section-title">Quick Topics</div>
+        <div class="side-topic" data-q="What causes yeast infections?">
+          <span class="side-topic-icon">🍄</span> Yeast Infections
+        </div>
+        <div class="side-topic" data-q="How do I maintain vaginal pH balance?">
+          <span class="side-topic-icon">⚖️</span> pH Balance
+        </div>
+        <div class="side-topic" data-q="Is my discharge normal?">
+          <span class="side-topic-icon">🌿</span> Discharge Guide
+        </div>
+        <div class="side-topic" data-q="What products should I avoid for intimate hygiene?">
+          <span class="side-topic-icon">🧴</span> Product Safety
+        </div>
+        <div class="side-topic" data-q="How can I prevent UTIs?">
+          <span class="side-topic-icon">💧</span> UTI Prevention
+        </div>
+        <div class="side-topic" data-q="What is bacterial vaginosis?">
+          <span class="side-topic-icon">🦠</span> BV Basics
+        </div>
+        <div class="side-topic" data-q="What underwear is best for vaginal health?">
+          <span class="side-topic-icon">🧺</span> Clothing Tips
+        </div>
+        <div class="side-topic" data-q="How do I practice good intimate hygiene?">
+          <span class="side-topic-icon">🚿</span> Hygiene Basics
+        </div>
+      </div>
+
+      <div>
+        <div class="side-section-title">Education Library</div>
+        <div class="side-topic" onclick="window.location.href='education.html'">
+          <span class="side-topic-icon">📚</span> Browse All Articles
+        </div>
+      </div>
+
+      <div class="disclaimer-note">
+        <strong>⚕️ Reminder:</strong> BloomBot provides wellness education only — not medical advice. Always consult a healthcare provider for personal health concerns.
+      </div>
+    </div>
+
+    <!-- CHAT AREA -->
+    <div class="chat-area">
+      <div class="chat-messages-area" id="chatMessages">
+
+        <!-- Disclaimer Banner -->
+        <div class="disc-banner" id="discBanner">
+          <div class="disc-banner-header">
+            <span class="disc-banner-icon">🌸</span>
+            <h3>Welcome to BloomBot</h3>
+          </div>
+          <p>BloomBot is an educational assistant powered by AI. It provides <strong>general wellness information only</strong> — not personalised medical advice or diagnosis. For any personal health concerns, please consult a qualified healthcare provider.</p>
+          <p>Guest chats are <strong>never stored</strong>. Sign in to save your conversation history.</p>
+          <div class="disc-banner-footer">
+            <div class="disc-check-wrap">
+              <input type="checkbox" id="discAccept" />
+              <label for="discAccept">I understand this is education, not medical advice</label>
+            </div>
+            <button class="btn-primary" id="discConfirm" style="font-size:0.82rem;padding:10px 24px" disabled>
+              Start chatting →
+            </button>
+          </div>
+        </div>
+
+        <!-- Welcome (shown after disclaimer) -->
+        <div class="chat-welcome" id="chatWelcome" style="display:none">
+          <div class="welcome-icon">✦</div>
+          <h3>Hi, I'm BloomBot</h3>
+          <p>Ask me anything about intimate wellness, hygiene, products, or daily care. I'm here to educate — always clearly, never judgmentally.</p>
+          <div class="suggested-qs">
+            <button class="suggested-q" data-q="What's the best way to clean my intimate area?">Best hygiene practices?</button>
+            <button class="suggested-q" data-q="Is daily discharge normal?">Is discharge normal?</button>
+            <button class="suggested-q" data-q="What causes yeast infections?">What causes yeast infections?</button>
+            <button class="suggested-q" data-q="What ingredients should I avoid in intimate products?">Ingredients to avoid?</button>
+          </div>
+        </div>
+
+        <!-- Typing indicator -->
+        <div class="msg-wrap bot-wrap" id="typingWrap" style="display:none">
+          <div class="msg-avatar bot-av">✦</div>
+          <div class="typing-indicator visible" id="typingIndicator">
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+          </div>
+        </div>
+
+      </div><!-- /chat-messages-area -->
+
+      <!-- INPUT AREA -->
+      <div class="chat-input-area">
+        <div class="chat-input-row">
+          <textarea
+            class="chat-textarea"
+            id="chatInput"
+            placeholder="Ask about intimate wellness, hygiene, products..."
+            rows="1"
+            disabled
+          ></textarea>
+          <button class="send-btn" id="sendBtn" disabled aria-label="Send">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+        <div class="chat-input-disclaimer">
+          ⚕️ BloomBot provides wellness education only — not medical advice. In an emergency, call your local emergency number.
+        </div>
+      </div>
+
+    </div><!-- /chat-area -->
+  </div><!-- /bot-main -->
+</div><!-- /bot-layout -->
+
+<script src="js/main.js"></script>
+<script>
+// ========================
+//  BloomBot Chat Engine
+// ========================
+
+// System prompt lives server-side in server.js — not exposed to the browser
+
+let conversationHistory = [];
+let chatReady = false;
+
+// Disclaimer
+const discAccept  = document.getElementById('discAccept');
+const discConfirm = document.getElementById('discConfirm');
+const discBanner  = document.getElementById('discBanner');
+const chatWelcome = document.getElementById('chatWelcome');
+const chatInput   = document.getElementById('chatInput');
+const sendBtn     = document.getElementById('sendBtn');
+
+discAccept.addEventListener('change', () => {
+  discConfirm.disabled = !discAccept.checked;
+});
+discConfirm.addEventListener('click', () => {
+  discBanner.style.opacity = '0';
+  discBanner.style.transition = 'opacity 0.3s ease';
+  setTimeout(() => {
+    discBanner.remove();
+    chatWelcome.style.display = 'block';
+    chatInput.disabled = false;
+    sendBtn.disabled = false;
+    chatInput.focus();
+    chatReady = true;
+  }, 300);
+});
+
+// Auto-resize textarea
+chatInput.addEventListener('input', function() {
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+});
+
+// Send on Enter (Shift+Enter for new line)
+chatInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    if (!sendBtn.disabled) sendMessage();
+  }
+});
+sendBtn.addEventListener('click', sendMessage);
+
+// Suggested questions
+document.addEventListener('click', (e) => {
+  if (e.target.classList.contains('suggested-q') || e.target.classList.contains('side-topic')) {
+    const q = e.target.dataset.q;
+    if (q && chatReady) {
+      chatInput.value = q;
+      sendMessage();
+    }
+  }
+});
+
+// Clear chat
+document.getElementById('clearBtn').addEventListener('click', () => {
+  conversationHistory = [];
+  const msgs = document.getElementById('chatMessages');
+  // Remove all message bubbles
+  msgs.querySelectorAll('.msg-wrap').forEach(el => el.remove());
+  // Restore welcome
+  const welcome = document.getElementById('chatWelcome');
+  if (welcome) welcome.style.display = 'block';
+  showToast('Chat cleared', 'info');
+});
+
+function appendMessage(role, html, showEduNote = false) {
+  const chatWel = document.getElementById('chatWelcome');
+  if (chatWel) chatWel.style.display = 'none';
+
+  const wrap = document.createElement('div');
+  wrap.className = `msg-wrap ${role === 'user' ? 'user-wrap' : 'bot-wrap'}`;
+
+  const avatar = document.createElement('div');
+  avatar.className = `msg-avatar ${role === 'user' ? 'user-av' : 'bot-av'}`;
+  avatar.textContent = role === 'user' ? 'You' : '✦';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'msg-bubble';
+  if (role === 'bot') {
+    bubble.innerHTML = html;
+    if (showEduNote) {
+      const note = document.createElement('div');
+      note.className = 'edu-note';
+      note.textContent = '📌 This is general education, not personal medical advice.';
+      bubble.appendChild(note);
+    }
+  } else {
+    bubble.textContent = html;
+  }
+
+  const bubbleWrap = document.createElement('div');
+  if (role === 'bot') {
+    bubbleWrap.style.maxWidth = '100%';
+  }
+
+  wrap.appendChild(avatar);
+  wrap.appendChild(bubble);
+
+  const typingWrap = document.getElementById('typingWrap');
+  const messages = document.getElementById('chatMessages');
+  messages.insertBefore(wrap, typingWrap);
+  scrollToBottom();
+}
+
+function showTyping() {
+  const tw = document.getElementById('typingWrap');
+  tw.style.display = 'flex';
+  scrollToBottom();
+}
+function hideTyping() {
+  const tw = document.getElementById('typingWrap');
+  tw.style.display = 'none';
+}
+
+function scrollToBottom() {
+  const area = document.getElementById('chatMessages');
+  setTimeout(() => { area.scrollTop = area.scrollHeight; }, 50);
+}
+
+function setStatus(text) {
+  document.getElementById('statusLabel').textContent = text;
+}
+
+function formatResponse(text) {
+  // Convert **bold** to <strong>
+  text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+  // Convert newlines to <br> (but preserve paragraph breaks)
+  text = text.replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br>');
+  return `<p>${text}</p>`;
+}
+
+async function sendMessage() {
+  const input = chatInput.value.trim();
+  if (!input || !chatReady) return;
+
+  chatInput.value = '';
+  chatInput.style.height = 'auto';
+  sendBtn.disabled = true;
+
+  appendMessage('user', input);
+  conversationHistory.push({ role: 'user', content: input });
+
+  showTyping();
+  setStatus('BloomBot is thinking...');
+
+  // Point this to your backend. In development: http://localhost:3001
+  // In production: change to your deployed backend URL e.g. https://api.bloomcare.app
+  const BACKEND_URL = 'http://localhost:3001';
+
+  try {
+    const response = await fetch(`${BACKEND_URL}/api/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: conversationHistory })
+    });
+
+    if (!response.ok) {
+      throw new Error(`API error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    const rawText = data.text || 'I\'m having trouble responding right now. Please try again.';
+
+    // Strip the "📌 This is general education..." from the text since we add it separately
+    const cleanText = rawText.replace(/📌\s*This is general education[^.]*\./g, '').trim();
+
+    hideTyping();
+
+    // Check for escalation markers
+    const needsEscalation = /see a (doctor|provider|healthcare|physician|medical)/i.test(cleanText)
+      || /seek (medical|professional|emergency)/i.test(cleanText)
+      || /call.*emergency/i.test(cleanText);
+
+    const formatted = formatResponse(cleanText);
+    appendMessage('bot', formatted, true);
+
+    if (needsEscalation) {
+      // Add escalation note
+      const msgs = document.getElementById('chatMessages');
+      const lastBot = msgs.querySelectorAll('.bot-wrap');
+      const lastBubble = lastBot[lastBot.length - 1]?.querySelector('.msg-bubble');
+      if (lastBubble) {
+        const esc = document.createElement('div');
+        esc.className = 'escalation-note';
+        esc.innerHTML = '🏥 <strong>If you\'re experiencing symptoms:</strong> Please consult a licensed healthcare provider. BloomBot cannot diagnose conditions.';
+        lastBubble.appendChild(esc);
+      }
+    }
+
+    conversationHistory.push({ role: 'assistant', content: rawText });
+    setStatus('Ready · Education only · Guest session');
+
+  } catch (err) {
+    hideTyping();
+    const errMsg = err.message.includes('401') || err.message.includes('403')
+      ? 'BloomBot needs to be connected to the API. This is a demo — in production, the API key is server-side.'
+      : 'Something went wrong connecting to BloomBot. Please try again in a moment.';
+    appendMessage('bot', `<p style="color:var(--blush-deep)">${errMsg}</p>`);
+    setStatus('Ready · Education only · Guest session');
+  }
+
+  sendBtn.disabled = false;
+  chatInput.focus();
+}
+</script>
+</body>
+</html>

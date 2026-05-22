@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Education Library — BloomCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .article-modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: rgba(10,2,14,0.85); backdrop-filter: blur(10px);
+      align-items: center; justify-content: center; padding: 20px;
+    }
+    .article-modal-overlay.open { display: flex; }
+    .article-modal {
+      background: var(--plum-mid); border: 1px solid var(--border);
+      border-radius: var(--radius-xl); max-width: 680px; width: 100%;
+      max-height: 90vh; overflow-y: auto;
+      animation: modalIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .modal-hero { padding: 48px 48px 32px; border-bottom: 1px solid var(--border); }
+    .modal-hero h2 { margin-bottom: 12px; }
+    .modal-hero .article-tag { margin-bottom: 16px; }
+    .modal-meta { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.75rem; color: var(--text-muted); }
+    .modal-body { padding: 32px 48px 48px; }
+    .modal-body h4 { font-family: var(--font-display); font-size: 1.2rem; margin: 28px 0 12px; color: var(--gold-pale); }
+    .modal-body p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.75; margin-bottom: 16px; }
+    .modal-body ul { list-style: none; padding: 0; }
+    .modal-body ul li {
+      padding: 8px 0 8px 20px; position: relative;
+      font-size: 0.88rem; color: var(--text-muted); line-height: 1.6;
+    }
+    .modal-body ul li::before { content: '✦'; position: absolute; left: 0; color: var(--gold); font-size: 0.6rem; top: 12px; }
+    .modal-close {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; justify-content: flex-end; padding: 16px 20px 0;
+    }
+    .modal-close-btn {
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+      color: var(--text-muted); width: 36px; height: 36px; border-radius: 50%;
+      cursor: pointer; font-size: 1.1rem; display: flex; align-items: center; justify-content: center;
+      transition: var(--transition);
+    }
+    .modal-close-btn:hover { border-color: var(--blush-deep); color: var(--blush); }
+    .tldr {
+      background: rgba(201,168,76,0.05); border: 1px solid rgba(201,168,76,0.15);
+      border-radius: var(--radius-md); padding: 18px 20px; margin-bottom: 24px;
+    }
+    .tldr-label { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); font-weight: 600; margin-bottom: 8px; }
+    .tldr p { font-size: 0.87rem; margin: 0; }
+    .save-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.8rem; color: var(--gold); border: 1px solid var(--border);
+      background: rgba(201,168,76,0.06); padding: 8px 18px;
+      border-radius: var(--radius-full); cursor: pointer; transition: var(--transition);
+      font-family: var(--font-body);
+    }
+    .save-btn:hover { border-color: var(--gold); background: rgba(201,168,76,0.12); }
+    .modal-actions { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav scrolled" id="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+      <span class="logo-bloom">bloom</span><span class="logo-care">care</span>
+      <span class="logo-mark">✦</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="education.html" style="color:var(--gold-light)">Learn</a></li>
+      <li><a href="bot.html">BloomBot</a></li>
+      <li><a href="index.html#about">About</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="bot.html" class="btn-ghost">Ask BloomBot</a>
+      <a href="index.html#signin" class="btn-pill">Sign in</a>
+    </div>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="education.html">Learn</a>
+  <a href="bot.html">BloomBot</a>
+  <a href="index.html#about">About</a>
+  <a href="bot.html" class="btn-pill">Ask BloomBot</a>
+</div>
+
+<!-- PAGE HERO -->
+<section class="page-hero">
+  <div class="hero-bg" style="opacity:0.5">
+    <div class="orb orb-1" style="width:400px;height:400px;top:-150px;right:-50px"></div>
+    <div class="orb orb-2" style="width:300px;height:300px"></div>
+  </div>
+  <p class="section-eyebrow">Education Library</p>
+  <h1>Knowledge is<br><em>wellness.</em></h1>
+  <p>Medically reviewed articles on intimate hygiene, product safety, and daily care — clear, calm, evidence-based.</p>
+  <div style="display:flex;align-items:center;gap:8px;justify-content:center;font-size:0.8rem;color:var(--text-muted)">
+    <span style="color:var(--sage)">🩺</span> All content reviewed by licensed OB-GYN advisors
+  </div>
+</section>
+
+<!-- FILTERS -->
+<div class="edu-filters">
+  <div class="filter-row">
+    <button class="filter-chip active" data-filter="all">All Topics</button>
+    <button class="filter-chip" data-filter="hygiene">Daily Hygiene</button>
+    <button class="filter-chip" data-filter="yeast">Yeast Health</button>
+    <button class="filter-chip" data-filter="bv">BV Basics</button>
+    <button class="filter-chip" data-filter="uti">UTI Prevention</button>
+    <button class="filter-chip" data-filter="products" id="products">Product Safety</button>
+    <button class="filter-chip" data-filter="sexual">Sexual Health</button>
+  </div>
+</div>
+
+<!-- ARTICLES GRID -->
+<div class="articles-grid">
+
+  <div class="article-card" data-cat="hygiene" data-id="hygiene-basics" tabindex="0">
+    <div class="article-img">🚿</div>
+    <div class="article-body">
+      <div class="article-tag">Daily Hygiene</div>
+      <h3>The Right Way to Clean Your Intimate Area</h3>
+      <p>The vagina is self-cleaning — but the vulva needs gentle, mindful care. Here's what actually works.</p>
+      <div class="article-meta">
+        <span class="article-reviewed">🩺 Reviewed by Dr. A. Mensah, OB-GYN</span>
+        <span>·</span>
+        <span>Jan 2025</span>
+      </div>
+      <div class="when-to-seek">
+        <span class="seek-icon">🔴</span>
+        <p class="seek-text">Seek care if you notice persistent irritation, unusual discharge, or strong odour that doesn't resolve.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="article-card" data-cat="yeast" data-id="yeast-infections" tabindex="0">
+    <div class="article-img">🍄</div>
+    <div class="article-body">
+      <div class="article-tag">Yeast Health</div>
+      <h3>Yeast Infections: Causes, Prevention & What to Know</h3>
+      <p>Understanding what causes yeast overgrowth — and how daily habits can help keep balance.</p>
+      <div class="article-meta">
+        <span class="article-reviewed">🩺 Reviewed by Dr. K. Osei, OB-GYN</span>
+        <span>·</span>
+        <span>Feb 2025</span>
+      </div>
+      <div class="when-to-seek">
+        <span class="seek-icon">🔴</span>
+        <p class="seek-text">See a provider if symptoms persist after 7 days, recur 4+ times/year, or you're unsure of the cause.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="article-card" data-cat="products" data-id="product-safety" tabindex="0">
+    <div class="article-img">🧴</div>
+    <div class="article-body">
+      <div class="article-tag">Product Safety</div>
+      <h3>Ingredients to Avoid in Intimate Products</h3>
+      <p>Fragrance, parabens, and harsh surfactants — what's in your soap and why it might be causing issues.</p>
+      <div class="article-meta">
+        <span class="article-reviewed">🩺 Reviewed by Dr. A. Mensah, OB-GYN</span>
+        <span>·</span>
+        <span>Mar 2025</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="article-card" data-cat="bv" data-id="bv-basics" tabindex="0">
+    <div class="article-img">🦠</div>
+    <div class="article-body">
+      <div class="article-tag">BV Basics</div>
+      <h3>Bacterial Vaginosis: What It Is & Why It Happens</h3>
+      <p>BV is the most common vaginal condition — but it's widely misunderstood. Let's clear that up.</p>
+      <div class="article-meta">
+        <span class="article-reviewed">🩺 Reviewed by Dr. K. Osei, OB-GYN</span>
+        <span>·</span>
+        <span>Jan 2025</span>
+      </div>
+      <div class="when-to-seek">
+        <span class="seek-icon">🔴</span>
+        <p class="seek-text">BV requires a prescription antibiotic — see a provider if you suspect it.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="article-card" data-cat="uti" data-id="uti-prevention" tabindex="0">
+    <div class="article-img">💧</div>
+    <div class="article-body">
+      <div class="article-tag">UTI Prevention</div>
+      <h3>How to Lower Your UTI Risk: Daily Habits That Help</h3>
+      <p>Hydration, hygiene habits, and post-intimacy care — simple practices backed by evidence.</p>
+      <div class="article-meta">
+        <span class="article-reviewed">🩺 Reviewed by Dr. A. Mensah, OB-GYN</span>
+        <span>·</span>
+        <span>Feb 2025</span>
+      </div>
+      <div class="when-to-seek">
+        <span class="seek-icon">🔴</span>
+        <p class="seek-text">If you have burning urination, urgency, or back pain — see a provider promptly. UTIs need antibiotics.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="article-card" data-cat="sexual" data-id="sexual-health-prep" tabindex="0">
+    <div class="article-img">💞</div>
+    <div class="article-body">
+      <div class="article-tag">Sexual Health</div>
+      <h3>Pre & Post-Intimacy Hygiene: What Actually Matters</h3>
+      <p>Barrier methods, after-care, and what the evidence says about reducing infection risk.</p>
+      <div class="article-meta">
+        <span class="article-reviewed">🩺 Reviewed by Dr. K. Osei, OB-GYN</span>
+        <span>·</span>
+        <span>Mar 2025</span>
+      </div>
+      <div class="when-to-seek">
+        <span class="seek-icon">🔴</span>
+        <p class="seek-text">Get tested for STIs regularly. Many are asymptomatic — testing is the only way to know.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="article-card" data-cat="hygiene" data-id="discharge-odor" tabindex="0">
+    <div class="article-img">🌿</div>
+    <div class="article-body">
+      <div class="article-tag">Daily Hygiene</div>
+      <h3>Understanding Discharge & Odour: What's Normal</h3>
+      <p>Discharge changes throughout the month — here's your guide to what's typical and what's not.</p>
+      <div class="article-meta">
+        <span class="article-reviewed">🩺 Reviewed by Dr. A. Mensah, OB-GYN</span>
+        <span>·</span>
+        <span>Jan 2025</span>
+      </div>
+      <div class="when-to-seek">
+        <span class="seek-icon">🔴</span>
+        <p class="seek-text">Seek care for discharge that is grey, green, foamy, or has a strong fishy odour.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="article-card" data-cat="products" data-id="underwear-guide" tabindex="0">
+    <div class="article-img">🧺</div>
+    <div class="article-body">
+      <div class="article-tag">Product Safety</div>
+      <h3>Underwear, Detergent & Fabric: A Practical Guide</h3>
+      <p>Synthetic fabrics and scented detergents affect vaginal health more than most people realise.</p>
+      <div class="article-meta">
+        <span class="article-reviewed">🩺 Reviewed by Dr. K. Osei, OB-GYN</span>
+        <span>·</span>
+        <span>Feb 2025</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="article-card" data-cat="yeast" data-id="antibiotics-yeast" tabindex="0">
+    <div class="article-img">💊</div>
+    <div class="article-body">
+      <div class="article-tag">Yeast Health</div>
+      <h3>Antibiotics & Yeast: What You Can Do</h3>
+      <p>Antibiotics disrupt the bacterial balance. Here's how to be proactive before, during, and after a course.</p>
+      <div class="article-meta">
+        <span class="article-reviewed">🩺 Reviewed by Dr. A. Mensah, OB-GYN</span>
+        <span>·</span>
+        <span>Mar 2025</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ARTICLE MODAL -->
+<div class="article-modal-overlay" id="articleModal">
+  <div class="article-modal" id="articleModalContent">
+    <div class="modal-close">
+      <button class="modal-close-btn" id="closeModal" aria-label="Close">✕</button>
+    </div>
+    <!-- Content injected by JS -->
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-disclaimer">
+      <div class="disclaimer-box">
+        <span class="disclaimer-icon">⚕️</span>
+        <p><strong>Medical Disclaimer:</strong> BloomCare provides general wellness education only. It is not medical advice. Consult a healthcare provider for personal concerns. In an emergency, call your local emergency number.</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 BloomCare. All rights reserved.</p>
+      <a href="index.html" style="font-size:0.78rem;color:var(--gold)">← Back to home</a>
+    </div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script>
+// Article content database
+const articles = {
+  'hygiene-basics': {
+    tag: 'Daily Hygiene',
+    title: 'The Right Way to Clean Your Intimate Area',
+    reviewer: 'Dr. Abena Mensah, MD, OB-GYN',
+    date: 'January 2025',
+    tldr: 'The vagina cleans itself. The vulva needs gentle, fragrance-free cleaning with warm water or mild unscented soap. Less is more.',
+    body: `
+      <h4>The Basics</h4>
+      <p>The vagina — the internal canal — is a self-cleaning organ. It maintains its own pH and bacterial balance through natural discharge. You do not need to clean the inside.</p>
+      <p>The vulva — the external tissue — benefits from gentle daily cleaning with warm water. If you use soap, choose a mild, unscented, pH-balanced product designed for sensitive skin.</p>
+      <h4>What to Avoid</h4>
+      <ul>
+        <li>Scented soaps, shower gels, or intimate washes</li>
+        <li>Douching (internal flushing) of any kind</li>
+        <li>Loofahs or rough cloths on sensitive tissue</li>
+        <li>Antibacterial soaps not designed for intimate use</li>
+        <li>Baby wipes with fragrance or preservatives like methylisothiazolinone</li>
+      </ul>
+      <h4>Best Practices</h4>
+      <ul>
+        <li>Wash front to back to avoid introducing bacteria from the anal area</li>
+        <li>Rinse thoroughly — soap residue can cause irritation</li>
+        <li>Pat dry gently with a clean, soft towel</li>
+        <li>Change out of damp underwear or swimwear promptly</li>
+      </ul>
+    `,
+    sources: ['ACOG Patient Education FAQ', 'CDC Vaginal Health Guidelines', 'NHS Vaginal Discharge Guidance']
+  },
+  'yeast-infections': {
+    tag: 'Yeast Health',
+    title: 'Yeast Infections: Causes, Prevention & What to Know',
+    reviewer: 'Dr. Kwame Osei, MD, OB-GYN',
+    date: 'February 2025',
+    tldr: 'Yeast infections occur when Candida albicans overgrows. Common triggers include antibiotics, tight clothing, and moisture. Most resolve with antifungal treatment.',
+    body: `
+      <h4>What Is a Yeast Infection?</h4>
+      <p>A vaginal yeast infection (vulvovaginal candidiasis) is caused by an overgrowth of the fungus Candida albicans. Small amounts of Candida are normally present in the vaginal environment — problems arise when the balance is disrupted.</p>
+      <h4>Common Triggers</h4>
+      <ul>
+        <li>Antibiotic use (kills beneficial bacteria, allowing yeast to overgrow)</li>
+        <li>Hormonal changes (pregnancy, hormonal contraceptives, menopause)</li>
+        <li>Tight synthetic clothing that traps heat and moisture</li>
+        <li>Prolonged exposure to damp fabric (e.g., wet swimwear)</li>
+        <li>High-sugar diet (yeast thrives on sugar)</li>
+        <li>Immunosuppression or poorly controlled diabetes</li>
+      </ul>
+      <h4>Symptoms</h4>
+      <ul>
+        <li>Itching or irritation in the vaginal area</li>
+        <li>Thick, white, cottage-cheese-like discharge (odourless or mild)</li>
+        <li>Burning sensation, especially during urination or sex</li>
+        <li>Redness or swelling of the vulva</li>
+      </ul>
+      <h4>Prevention Tips</h4>
+      <ul>
+        <li>Wear breathable cotton underwear</li>
+        <li>Change out of wet clothes promptly</li>
+        <li>Avoid scented products in the intimate area</li>
+        <li>Consider a probiotic during and after antibiotic courses (discuss with provider)</li>
+        <li>Manage blood sugar levels if applicable</li>
+      </ul>
+    `,
+    sources: ['ACOG Vaginal Yeast Infection Guidelines', 'CDC Candidiasis Information', 'Mayo Clinic Yeast Infection Overview']
+  },
+  'product-safety': {
+    tag: 'Product Safety',
+    title: 'Ingredients to Avoid in Intimate Products',
+    reviewer: 'Dr. Abena Mensah, MD, OB-GYN',
+    date: 'March 2025',
+    tldr: 'Fragrance, parabens, sodium lauryl sulfate, and chlorhexidine are among the common ingredients that can disrupt intimate health. Read labels carefully.',
+    body: `
+      <h4>Why Ingredients Matter</h4>
+      <p>Intimate skin is more permeable and sensitive than other areas of the body. Products applied here — soaps, wipes, lubricants, detergents — can significantly affect vaginal pH and microbial balance.</p>
+      <h4>Ingredients to Avoid</h4>
+      <ul>
+        <li><strong>Fragrance/Parfum</strong> — umbrella term for hundreds of potential irritants; the number-one cause of contact dermatitis in intimate products</li>
+        <li><strong>Sodium lauryl sulfate (SLS)</strong> — harsh surfactant that strips natural moisture and disrupts skin barrier</li>
+        <li><strong>Parabens</strong> — preservatives with potential endocrine-disrupting effects</li>
+        <li><strong>Chlorhexidine</strong> — kills beneficial lactobacilli bacteria</li>
+        <li><strong>Glycerin</strong> (in lubricants) — may feed yeast in susceptible individuals</li>
+        <li><strong>Nonoxynol-9</strong> — spermicide that damages vaginal tissue with repeated use</li>
+        <li><strong>Propylene glycol</strong> — can irritate sensitive mucous membranes</li>
+      </ul>
+      <h4>What to Look For Instead</h4>
+      <ul>
+        <li>Fragrance-free and dye-free formulas</li>
+        <li>pH-balanced products (ideally pH 3.8–4.5 for intimate areas)</li>
+        <li>Short, simple ingredient lists</li>
+        <li>Products specifically formulated for intimate skin</li>
+      </ul>
+      <h4>Detergent Tips</h4>
+      <ul>
+        <li>Use fragrance-free, dye-free detergent for underwear</li>
+        <li>Run an extra rinse cycle to remove residue</li>
+        <li>Avoid fabric softeners on intimate garments</li>
+      </ul>
+    `,
+    sources: ['ACOG Product Safety FAQ', 'American Contact Dermatitis Society', 'Journal of Women\'s Health (2021)']
+  }
+};
+
+// Fallback for articles not fully in DB
+const defaultArticle = {
+  tag: 'Education',
+  title: 'Article',
+  reviewer: 'BloomCare Medical Advisory Board',
+  date: '2025',
+  tldr: 'This article provides general education about intimate wellness based on evidence-based sources.',
+  body: '<p>Full article content coming soon. In the meantime, ask BloomBot for information on this topic.</p>',
+  sources: []
+};
+
+function openArticle(id, cardEl) {
+  const data = articles[id] || { ...defaultArticle, title: cardEl?.querySelector('h3')?.textContent || 'Article', tag: cardEl?.querySelector('.article-tag')?.textContent || 'Education' };
+  const modal = document.getElementById('articleModalContent');
+  const overlay = document.getElementById('articleModal');
+
+  const sourcesHtml = data.sources && data.sources.length ? `
+    <div style="margin-top:32px;padding-top:24px;border-top:1px solid var(--border)">
+      <p style="font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;font-weight:600">Sources</p>
+      ${data.sources.map(s => `<p style="font-size:0.78rem;color:var(--plum-light);margin-bottom:4px">· ${s}</p>`).join('')}
+    </div>
+  ` : '';
+
+  modal.innerHTML = `
+    <div class="modal-close">
+      <button class="modal-close-btn" id="closeModal">✕</button>
+    </div>
+    <div class="modal-hero">
+      <div class="article-tag">${data.tag}</div>
+      <h2>${data.title}</h2>
+      <div class="modal-meta">
+        <span>🩺 Reviewed by ${data.reviewer}</span>
+        <span>· Last updated ${data.date}</span>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="tldr">
+        <div class="tldr-label">TL;DR</div>
+        <p>${data.tldr}</p>
+      </div>
+      ${data.body}
+      ${sourcesHtml}
+      <div class="modal-actions">
+        <button class="save-btn" onclick="handleSave(this)">
+          <span>🔖</span> Save to Library
+        </button>
+        <a href="bot.html" class="btn-outline" style="font-size:0.82rem;padding:9px 20px">Ask BloomBot about this →</a>
+      </div>
+    </div>
+  `;
+
+  overlay.classList.add('open');
+  document.getElementById('closeModal').addEventListener('click', closeModal);
+}
+
+function closeModal() {
+  document.getElementById('articleModal').classList.remove('open');
+}
+
+function handleSave(btn) {
+  const signedIn = sessionStorage.getItem('bloom_signed_in');
+  if (signedIn) {
+    btn.innerHTML = '<span>✓</span> Saved to Library';
+    btn.style.color = 'var(--sage)';
+    btn.style.borderColor = 'var(--sage)';
+  } else {
+    showToast('✨ Sign in to save articles to your personal library', 'info');
+  }
+}
+
+document.addEventListener('click', (e) => {
+  const overlay = document.getElementById('articleModal');
+  if (e.target === overlay) closeModal();
+});
+
+document.querySelectorAll('.article-card').forEach(card => {
+  card.addEventListener('click', () => openArticle(card.dataset.id, card));
+  card.addEventListener('keydown', (e) => { if (e.key === 'Enter') openArticle(card.dataset.id, card); });
+});
+</script>
+</body>
+</html>
